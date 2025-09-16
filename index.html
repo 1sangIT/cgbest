@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>건설공제조합 임직원 대시보드</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        .card-icon {
+            width: 32px;
+            height: 32px;
+        }
+        .card-content ul {
+            min-height: 180px; /* 카드의 최소 높이를 지정하여 로딩 중 레이아웃 깨짐 방지 */
+        }
+    </style>
+</head>
+<body class="bg-slate-100">
+
+    <div class="container mx-auto p-4 md:p-6 lg:p-8">
+
+        <!-- Header -->
+        <header class="mb-6 md:mb-8">
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-800">건설 산업 정보 대시보드</h1>
+            <p class="text-slate-500 mt-1">건설공제조합 임직원을 위한 핵심 정보 요약 (실시간 뉴스)</p>
+            <p class="text-sm text-slate-400 mt-2" id="last-updated">최근 업데이트: </p>
+        </header>
+
+        <!-- Dashboard Grid -->
+        <main class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+
+            <!-- 1. 글로벌 건설시장 동향 -->
+            <div id="global-market" class="bg-white p-5 rounded-xl shadow-md hover:shadow-lg transition-shadow">
+                <div class="flex items-center mb-4">
+                    <i data-lucide="globe-2" class="text-blue-500 card-icon mr-3"></i>
+                    <h2 class="text-lg font-bold text-slate-700">글로벌 건설시장 동향</h2>
+                </div>
+                <div class="card-content">
+                    <ul id="global-market-list" class="space-y-3 text-slate-600">
+                        <!-- News will be injected here -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 2. 국내 정책·규제 뉴스 -->
+            <div id="policy-regulation" class="bg-white p-5 rounded-xl shadow-md hover:shadow-lg transition-shadow">
+                <div class="flex items-center mb-4">
+                    <i data-lucide="file-text" class="text-green-500 card-icon mr-3"></i>
+                    <h2 class="text-lg font-bold text-slate-700">국내 정책·규제 뉴스</h2>
+                </div>
+                 <div class="card-content">
+                    <ul id="policy-regulation-list" class="space-y-3 text-slate-600">
+                        <!-- News will be injected here -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 3. 주요 공사현장 이슈 -->
+            <div id="site-issues" class="bg-white p-5 rounded-xl shadow-md hover:shadow-lg transition-shadow">
+                <div class="flex items-center mb-4">
+                    <i data-lucide="alert-triangle" class="text-red-500 card-icon mr-3"></i>
+                    <h2 class="text-lg font-bold text-slate-700">주요 공사현장 이슈</h2>
+                </div>
+                 <div class="card-content">
+                    <ul id="site-issues-list" class="space-y-3 text-slate-600">
+                        <!-- News will be injected here -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 4. 원자재·자재가 변동 -->
+            <div id="material-prices" class="bg-white p-5 rounded-xl shadow-md hover:shadow-lg transition-shadow">
+                <div class="flex items-center mb-4">
+                    <i data-lucide="bar-chart-3" class="text-orange-500 card-icon mr-3"></i>
+                    <h2 class="text-lg font-bold text-slate-700">원자재·자재가 변동</h2>
+                </div>
+                 <div class="card-content">
+                    <ul id="material-prices-list" class="space-y-3 text-slate-600">
+                        <!-- News will be injected here -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 5. 금융·투자 시장 뉴스 -->
+            <div id="finance-investment" class="bg-white p-5 rounded-xl shadow-md hover:shadow-lg transition-shadow">
+                <div class="flex items-center mb-4">
+                    <i data-lucide="trending-up" class="text-indigo-500 card-icon mr-3"></i>
+                    <h2 class="text-lg font-bold text-slate-700">금융·투자 시장 뉴스</h2>
+                </div>
+                 <div class="card-content">
+                    <ul id="finance-investment-list" class="space-y-3 text-slate-600">
+                        <!-- News will be injected here -->
+                    </ul>
+                </div>
+            </div>
+
+             <!-- Empty placeholder card to fill grid space -->
+            <div class="hidden lg:block"></div>
+
+        </main>
+
+    </div>
+
+    <script type="module">
+        lucide.createIcons();
+
+        // --- Configuration for News Categories ---
+        const newsCategories = {
+            'global-market-list': {
+                query: '글로벌 건설시장 동향 OR 해외 건설 프로젝트 수주 OR 미국 중국 건설 경기',
+                color: 'text-blue-500',
+            },
+            'policy-regulation-list': {
+                query: '국토교통부 건설 정책 OR 기획재정부 건설 예산 OR 건설산업 규제 뉴스',
+                color: 'text-green-500',
+            },
+            'site-issues-list': {
+                query: '건설현장 사고 OR 공사 지연 프로젝트 OR 건설현장 안전사고',
+                color: 'text-red-500',
+            },
+            'material-prices-list': {
+                query: '시멘트 가격 OR 철근 가격 OR 건설 원자재 수급',
+                color: 'text-orange-500',
+            },
+            'finance-investment-list': {
+                query: '건설업체 주가 OR 부동산 PF 동향 OR 건설사 채권 금리',
+                color: 'text-indigo-500',
+            }
+        };
+
+        // --- Google News RSS Fetch Function ---
+        async function fetchRssNews(query) {
+            const encodedQuery = encodeURIComponent(query);
+            // CORS 문제를 피하기 위해 프록시 서버 사용
+            const rssUrl = `https://news.google.com/rss/search?q=${encodedQuery}&hl=ko&gl=KR&ceid=KR:ko`;
+            const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`;
+
+            try {
+                const response = await fetch(proxyUrl);
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch RSS feed with status: ${response.status}`);
+                }
+                const xmlText = await response.text();
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(xmlText, "application/xml");
+                const items = xmlDoc.querySelectorAll("item");
+                const newsItems = [];
+                items.forEach((item, index) => {
+                    if (index >= 4) return; // 상위 4개 기사로 제한
+                    const title = item.querySelector("title").textContent;
+                    const link = item.querySelector("link").textContent;
+                    const pubDate = new Date(item.querySelector("pubDate").textContent);
+                    newsItems.push({ title, link, pubDate });
+                });
+                return newsItems;
+            } catch (error) {
+                console.error("Error fetching RSS news:", error);
+                return null;
+            }
+        }
+
+        // --- UI Update Functions ---
+        function setLastUpdatedTime() {
+            const lastUpdatedElement = document.getElementById('last-updated');
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            lastUpdatedElement.textContent = `최근 업데이트: ${year}-${month}-${day} ${hours}:${minutes}`;
+        }
+        
+        function displayLoading(listElement) {
+            listElement.innerHTML = `
+                <li class="flex items-center text-slate-500">
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>최신 뉴스를 불러오는 중입니다...</span>
+                </li>`;
+        }
+
+        function displayNews(listElement, newsItems, color) {
+            listElement.innerHTML = ''; // Clear loading indicator
+            if (!newsItems || newsItems.length === 0) {
+                listElement.innerHTML = `<li class="text-slate-500">관련 뉴스를 찾을 수 없습니다.</li>`;
+                return;
+            }
+            newsItems.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start';
+                li.innerHTML = `
+                    <span class="mr-2 mt-1 ${color}">▪</span>
+                    <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="hover:underline text-sm md:text-base">${item.title}</a>`;
+                listElement.appendChild(li);
+            });
+        }
+        
+        function displayError(listElement) {
+            listElement.innerHTML = `<li class="text-red-500">뉴스를 불러오는 데 실패했습니다. 잠시 후 다시 시도해 주세요.</li>`;
+        }
+
+        // --- Main Execution ---
+        document.addEventListener('DOMContentLoaded', () => {
+            setLastUpdatedTime();
+            
+            Object.entries(newsCategories).forEach(async ([listId, config]) => {
+                const listElement = document.getElementById(listId);
+                if (!listElement) return;
+
+                displayLoading(listElement);
+                const newsData = await fetchRssNews(config.query);
+
+                if (newsData) {
+                    displayNews(listElement, newsData, config.color);
+                } else {
+                    displayError(listElement);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
